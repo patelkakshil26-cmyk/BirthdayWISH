@@ -1,0 +1,592 @@
+Here is a complete, interactive HTML document that creates an immersive birthday greeting website with a modern 2026 aesthetic, featuring animated aurora gradients, floating 3D hearts, a guided step-by-step journey, and a celebratory finale.
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>✨ Happy Birthday, Dakshita ✨ | A Heartfelt Journey</title>
+    <!-- Google Fonts + CDN Libraries -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400&family=Satoshi:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none; /* slight polish, but keeps interactive */
+        }
+
+        body {
+            font-family: 'Satoshi', sans-serif;
+            background-color: #0c0a09;
+            overflow-x: hidden;
+            overflow-y: auto;
+            min-height: 100vh;
+            color: #f0f0f0;
+        }
+
+        /* ----- LAYER 1: AURORA GRADIENT (animated, breathing) ----- */
+        .aurora-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            background: #0c0a09;
+            overflow: hidden;
+        }
+        .aurora-bg::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 20% 30%, hsla(333, 70%, 55%, 0.35), transparent 50%),
+                        radial-gradient(circle at 80% 70%, hsla(282, 82%, 54%, 0.35), transparent 50%),
+                        radial-gradient(circle at 40% 80%, hsla(210, 89%, 60%, 0.3), transparent 55%),
+                        radial-gradient(circle at 70% 20%, hsla(35, 90%, 60%, 0.3), transparent 50%);
+            filter: blur(60px);
+            animation: auroraFlow 14s ease-in-out infinite alternate;
+        }
+        .aurora-bg::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 60% 40%, hsla(333, 70%, 55%, 0.25), transparent 60%),
+                        radial-gradient(circle at 30% 65%, hsla(282, 82%, 54%, 0.3), transparent 60%);
+            filter: blur(90px);
+            animation: auroraFlow2 18s ease-in-out infinite alternate;
+            opacity: 0.7;
+        }
+        @keyframes auroraFlow {
+            0% { transform: scale(1) translate(0%, 0%); opacity: 0.8; }
+            100% { transform: scale(1.2) translate(2%, -3%); opacity: 1; }
+        }
+        @keyframes auroraFlow2 {
+            0% { transform: scale(1.1) translate(-2%, 2%); opacity: 0.6; }
+            100% { transform: scale(1.3) translate(3%, -2%); opacity: 0.9; }
+        }
+
+        /* canvas three.js container for hearts */
+        #three-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* main content layer */
+        .content-wrapper {
+            position: relative;
+            z-index: 10;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem 1.5rem;
+        }
+
+        /* glassmorphism cards */
+        .glass-card {
+            background: rgba(15, 15, 20, 0.45);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-radius: 2.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            box-shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.5), 0 0 0 0.5px rgba(255, 255, 255, 0.05);
+            transition: all 0.3s ease;
+            width: 100%;
+            max-width: 720px;
+            margin: 0 auto;
+            padding: 2.2rem 2rem;
+        }
+
+        /* bento grid custom */
+        .bento-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            margin: 1.8rem 0 2rem;
+        }
+        .bento-card {
+            background: rgba(25, 25, 35, 0.65);
+            backdrop-filter: blur(8px);
+            border-radius: 1.8rem;
+            padding: 1.2rem;
+            border: 1px solid rgba(255,255,240,0.1);
+            transition: transform 0.2s ease;
+        }
+        .bento-card:hover { transform: translateY(-3px); background: rgba(35, 35, 48, 0.7);}
+        .colspan-2 { grid-column: span 2; }
+        .bento-title {
+            font-family: 'Playfair Display', serif;
+            font-weight: 600;
+            font-size: 1.25rem;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, #ffb7c5, #ff85a1);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .bento-text {
+            font-size: 0.9rem;
+            line-height: 1.4;
+            color: #e0e0e0;
+        }
+
+        /* typography glam */
+        h1, h2 {
+            font-family: 'Playfair Display', serif;
+            font-weight: 700;
+            background: linear-gradient(125deg, #fff, #ffc0d0, #ffb3c6);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.02em;
+        }
+        h1 { font-size: 3rem; margin-bottom: 0.5rem; }
+        h2 { font-size: 2rem; margin-bottom: 1rem; }
+        .step-icon {
+            font-size: 4rem;
+            filter: drop-shadow(0 0 12px rgba(255,105,130,0.6));
+            margin-bottom: 0.5rem;
+            display: inline-block;
+            animation: gentleBeat 2s infinite ease-in-out;
+        }
+        @keyframes gentleBeat {
+            0%, 100% { transform: scale(1); text-shadow: 0 0 5px #ff4d6d; }
+            50% { transform: scale(1.1); text-shadow: 0 0 20px #ff6a88; }
+        }
+        .desc-text {
+            font-size: 1.1rem;
+            line-height: 1.5;
+            margin: 1rem 0 1.8rem;
+            color: #e2e2e8;
+        }
+
+        /* pill button gradient + effects */
+        .btn-primary {
+            display: inline-block;
+            background: linear-gradient(105deg, #ff4d6d, #ff1e4d);
+            padding: 0.9rem 2rem;
+            border-radius: 60px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            color: white;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            box-shadow: 0 6px 18px rgba(255, 30, 77, 0.4);
+            letter-spacing: 0.3px;
+            backdrop-filter: blur(2px);
+        }
+        .btn-primary:hover {
+            transform: scale(1.05) translateY(-4px);
+            box-shadow: 0 12px 28px rgba(255, 30, 77, 0.7);
+        }
+        .btn-primary:active {
+            transform: scale(0.98) translateY(2px);
+        }
+
+        /* progress bar glass top-center */
+        .progress-container {
+            position: fixed;
+            top: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 280px;
+            max-width: 70vw;
+            background: rgba(20,20,30,0.55);
+            backdrop-filter: blur(12px);
+            border-radius: 30px;
+            padding: 3px;
+            z-index: 30;
+            border: 0.5px solid rgba(255,255,255,0.2);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+        .progress-bar-fill {
+            height: 6px;
+            border-radius: 30px;
+            background: linear-gradient(90deg, #ff4d6d, #ffb347);
+            width: 0%;
+            transition: width 0.45s ease-out;
+        }
+
+        /* step animations */
+        .step-container {
+            transition: opacity 0.4s ease, transform 0.4s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+        }
+        .step-hidden {
+            opacity: 0;
+            transform: scale(0.95) translateY(12px);
+            pointer-events: none;
+            position: absolute;
+            visibility: hidden;
+        }
+        .step-visible {
+            opacity: 1;
+            transform: scale(1) translateY(0);
+            pointer-events: auto;
+            visibility: visible;
+        }
+
+        /* final message special */
+        .final-wish {
+            margin-top: 1.4rem;
+            font-size: 1.3rem;
+            font-weight: 500;
+            background: linear-gradient(115deg, #ffe0e7, #ffb7c5);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            text-align: center;
+            padding: 0.8rem;
+            border-radius: 2rem;
+            letter-spacing: -0.2px;
+        }
+
+        /* responsive */
+        @media (max-width: 640px) {
+            .glass-card { padding: 1.5rem; border-radius: 2rem; }
+            h1 { font-size: 2.2rem; }
+            h2 { font-size: 1.6rem; }
+            .bento-grid { gap: 0.8rem; }
+            .bento-card { padding: 0.9rem; }
+            .bento-title { font-size: 1rem; }
+            .btn-primary { padding: 0.7rem 1.5rem; font-size: 1rem; }
+        }
+        .hidden {
+            display: none;
+        }
+        .flex-center {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+        button {
+            background: none;
+            border: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="aurora-bg"></div>
+<canvas id="three-canvas"></canvas>
+
+<!-- progress bar -->
+<div class="progress-container">
+    <div class="progress-bar-fill" id="progressFill"></div>
+</div>
+
+<div class="content-wrapper" id="appRoot">
+    <!-- dynamic steps will be injected / toggled, but we'll build all steps and control visibility -->
+    <div id="step1" class="step-container step-visible glass-card flex-center">
+        <div class="step-icon">❤️</div>
+        <h1>Hey Dakshita,</h1>
+        <p class="desc-text">I built a little world for you, just to bring a smile to your face on your special day.</p>
+        <button class="btn-primary" id="btnStep1">Let's Begin</button>
+    </div>
+
+    <div id="step2" class="step-container step-hidden glass-card flex-center">
+        <div class="step-icon">🎉</div>
+        <h2>Happy Birthday Dakshita!</h2>
+        <p class="desc-text">Another year of you making the world brighter. Your existence is a gift, and I'm so lucky to witness it.</p>
+        <button class="btn-primary" id="btnStep2">There's more...</button>
+    </div>
+
+    <div id="step3" class="step-container step-hidden glass-card">
+        <div class="flex-center">
+            <h2>A Few Things I Adore About You</h2>
+        </div>
+        <div class="bento-grid">
+            <div class="bento-card colspan-2">
+                <div class="bento-title">✨ Your Unmatched Kindness</div>
+                <div class="bento-text">The genuine warmth you show to everyone is something truly rare and beautiful.</div>
+            </div>
+            <div class="bento-card">
+                <div class="bento-title">😊 That Smile</div>
+                <div class="bento-text">It's a work of art.</div>
+            </div>
+            <div class="bento-card colspan-2">
+                <div class="bento-title">🌟 Your CLASS</div>
+                <div class="bento-text">You are what you are don't change yourself. Being around you makes everything feel more exciting and possible. I'm wishing you all the success for your dream of becoming a great surgeon. I genuinely hope you achieve everything you've worked for :)</div>
+            </div>
+        </div>
+        <div class="flex-center">
+            <button class="btn-primary" id="btnStep3">One last thing...</button>
+        </div>
+    </div>
+
+    <div id="step4" class="step-container step-hidden glass-card flex-center">
+        <div class="step-icon">🎂</div>
+        <h2>My Wish For You</h2>
+        <p class="desc-text">May the next year bring you all the love, success, and pure happiness you so rightfully deserve. May your dreams soar higher than ever.</p>
+        <div id="finalMessageContainer" style="min-height: 80px;"></div>
+        <button class="btn-primary" id="celebrateBtn">Celebrate!</button>
+    </div>
+</div>
+
+<script>
+    // ---- 3D Floating Hearts (Three.js) with sine-wave motion & final swirl ----
+    let scene, camera, renderer, heartsGroup = [];
+    let heartMeshes = [];
+    let clock = new THREE.Clock();
+    let animationFrameId;
+    let isSwirlingOut = false;   // flag for finale sequence
+    let swirlStartTime = 0;
+    let originalPositions = [];
+
+    function initThree() {
+        const canvasElem = document.getElementById('three-canvas');
+        scene = new THREE.Scene();
+        camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.z = 25;
+        camera.position.y = 2;
+        
+        renderer = new THREE.WebGLRenderer({ canvas: canvasElem, alpha: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setClearColor(0x000000, 0);
+        
+        // heart shape using extruded geometry or group of spheres? Better: custom shape via shape + extrude? Simpler: use Torus + sphere or heart-shaped geometry? 
+        // Create simple heart shape using a group of geometries: 2 spheres + rotated cube? more elegant: create a heart from a parametric surface? 
+        // Instead, we create cute 3D hearts using a combination: a cone + sphere but easier: use a custom shape extrusion? performance: use 3D heart from "HeartCurve"? 
+        // Actually create a simple heart shape by merging a sphere and a cone? not perfect. Use "ExtrudeGeometry" from heart shape. 
+        // For robust & lightweight: Use a stretched sphere and rotate? I'll generate heart shape with custom geometry points? Better: Use a pre-made heart model?
+        // Since three.js r128, we can create a heart using a Shape and ExtrudeGeometry, but heavy for 25 hearts. Alternative: Group of small spheres? but nicer: use TorusKnot? no.
+        // More elegant: use a 3D heart made from a "HeartCurve" and tube? performance heavy. I'll create stylized 3D hearts using "CylinderGeometry" and "SphereGeometry"? Too complex.
+        // Quick and beautiful: use an icosahedron and scale it? I'll generate heart shape by using "SphereGeometry" and morph? not.
+        // Best: Use a set of hearts from a 'LatheGeometry'? nah. Since we want 20-25 hearts, we can use a simple 'Group' with a cone + sphere. I'll make a function that returns a Group.
+        function createHeart3D(color, sizeScale = 1) {
+            const group = new THREE.Group();
+            // Two spheres at top lobes
+            const material = new THREE.MeshStandardMaterial({ color: color, emissive: color, emissiveIntensity: 0.3, roughness: 0.2, metalness: 0.8 });
+            const sphereL = new THREE.Mesh(new THREE.SphereGeometry(0.45 * sizeScale, 24, 16), material);
+            sphereL.position.set(-0.5 * sizeScale, 0.2 * sizeScale, 0);
+            const sphereR = new THREE.Mesh(new THREE.SphereGeometry(0.45 * sizeScale, 24, 16), material);
+            sphereR.position.set(0.5 * sizeScale, 0.2 * sizeScale, 0);
+            const coneGeo = new THREE.ConeGeometry(0.55 * sizeScale, 0.9 * sizeScale, 32);
+            const cone = new THREE.Mesh(coneGeo, material);
+            cone.position.set(0, -0.35 * sizeScale, 0);
+            cone.rotation.x = 0;
+            group.add(sphereL, sphereR, cone);
+            // tiny sparkle
+            return group;
+        }
+        
+        const colorsList = [0xff4d6d, 0xff6a88, 0xff85a1, 0xdb3a5a, 0xff9eb5];
+        for (let i = 0; i < 26; i++) {
+            const randColor = colorsList[Math.floor(Math.random() * colorsList.length)];
+            const scale = 0.5 + Math.random() * 0.7;
+            const heartGroup = createHeart3D(randColor, scale);
+            const x = (Math.random() - 0.5) * 35;
+            const y = (Math.random() - 0.5) * 18 + 2;
+            const z = (Math.random() - 0.5) * 20 - 10;
+            heartGroup.position.set(x, y, z);
+            heartGroup.userData = {
+                speedX: 0.005 + Math.random() * 0.01,
+                speedY: 0.003 + Math.random() * 0.008,
+                offsetX: Math.random() * Math.PI * 2,
+                offsetY: Math.random() * Math.PI * 2,
+                amplitudeX: 0.15 + Math.random() * 0.25,
+                amplitudeY: 0.1 + Math.random() * 0.2,
+                startPos: new THREE.Vector3(x, y, z),
+                rotSpeed: 0.005 + Math.random() * 0.01
+            };
+            scene.add(heartGroup);
+            heartMeshes.push(heartGroup);
+            originalPositions.push(new THREE.Vector3(x, y, z));
+        }
+        
+        // lights
+        const ambientLight = new THREE.AmbientLight(0x332222);
+        scene.add(ambientLight);
+        const light1 = new THREE.PointLight(0xff6688, 0.8);
+        light1.position.set(5, 8, 7);
+        scene.add(light1);
+        const light2 = new THREE.PointLight(0xffaa88, 0.6);
+        light2.position.set(-4, 5, 9);
+        scene.add(light2);
+        const backLight = new THREE.DirectionalLight(0xffaacc, 0.5);
+        backLight.position.set(0, 5, -10);
+        scene.add(backLight);
+        
+        function animateHearts() {
+            const time = performance.now() * 0.002;
+            if (!isSwirlingOut) {
+                heartMeshes.forEach((heart, idx) => {
+                    const data = heart.userData;
+                    if (data) {
+                        const newX = data.startPos.x + Math.sin(time * 0.8 + data.offsetX) * data.amplitudeX;
+                        const newY = data.startPos.y + Math.cos(time * 0.6 + data.offsetY) * data.amplitudeY;
+                        heart.position.x = newX;
+                        heart.position.y = newY;
+                        heart.rotation.z += data.rotSpeed;
+                        heart.rotation.x = Math.sin(time * 0.5) * 0.2;
+                        heart.rotation.y = Math.sin(time * 0.7) * 0.15;
+                    }
+                });
+            } else {
+                // SWIRL OUT: move upward, outward, fade
+                const elapsed = (performance.now() - swirlStartTime) / 1000;
+                const duration = 1.6;
+                let allGone = true;
+                heartMeshes.forEach((heart, idx) => {
+                    const t = Math.min(1, elapsed / duration);
+                    const orig = originalPositions[idx];
+                    const targetX = orig.x * (1 + t * 3.5);
+                    const targetY = orig.y + 6 * t;
+                    const targetZ = orig.z - 5 * t;
+                    heart.position.x += (targetX - heart.position.x) * 0.2;
+                    heart.position.y += (targetY - heart.position.y) * 0.2;
+                    heart.position.z += (targetZ - heart.position.z) * 0.2;
+                    if (t < 0.98) allGone = false;
+                    heart.material ? heart.material.opacity = Math.max(0, 1 - t * 1.5) : heart.children.forEach(c => { if(c.material) c.material.opacity = Math.max(0, 1 - t*1.5); });
+                });
+                if (elapsed > 2.2) {
+                    // remove or hide
+                    heartMeshes.forEach(h => { scene.remove(h); });
+                    heartMeshes = [];
+                    if(animationFrameId) cancelAnimationFrame(animationFrameId);
+                }
+            }
+            renderer.render(scene, camera);
+            animationFrameId = requestAnimationFrame(animateHearts);
+        }
+        animateHearts();
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+    }
+    
+    initThree();
+    
+    // ----- Step logic & Progress bar -----
+    let currentStep = 1;
+    const stepElements = {
+        1: document.getElementById('step1'),
+        2: document.getElementById('step2'),
+        3: document.getElementById('step3'),
+        4: document.getElementById('step4')
+    };
+    
+    function updateProgress(step) {
+        const percent = ((step-1) / 3) * 100; // step1=0%, step2=33%, step3=66%, step4=100%
+        document.getElementById('progressFill').style.width = `${percent}%`;
+    }
+    
+    function transitionToStep(nextStep) {
+        if (nextStep < 1 || nextStep > 4) return;
+        const currentDiv = stepElements[currentStep];
+        const nextDiv = stepElements[nextStep];
+        if (!currentDiv || !nextDiv) return;
+        gsap.to(currentDiv, {
+            opacity: 0,
+            scale: 0.95,
+            y: 15,
+            duration: 0.3,
+            ease: "power2.in",
+            onComplete: () => {
+                currentDiv.classList.remove('step-visible');
+                currentDiv.classList.add('step-hidden');
+                nextDiv.classList.remove('step-hidden');
+                nextDiv.classList.add('step-visible');
+                gsap.fromTo(nextDiv, { opacity: 0, scale: 0.95, y: 20 }, { opacity: 1, scale: 1, y: 0, duration: 0.5, ease: "back.out(0.6)" });
+                currentStep = nextStep;
+                updateProgress(currentStep);
+                // if step 4, we ensure final message hidden initially
+                if (currentStep === 4) {
+                    const finalContainer = document.getElementById('finalMessageContainer');
+                    if (finalContainer && !finalContainer.innerHTML.trim()) {
+                        finalContainer.innerHTML = ''; 
+                    }
+                    const celebrateBtn = document.getElementById('celebrateBtn');
+                    if(celebrateBtn) celebrateBtn.style.display = 'inline-block';
+                }
+            }
+        });
+    }
+    
+    // attach event listeners
+    document.getElementById('btnStep1').addEventListener('click', () => transitionToStep(2));
+    document.getElementById('btnStep2').addEventListener('click', () => transitionToStep(3));
+    document.getElementById('btnStep3').addEventListener('click', () => transitionToStep(4));
+    
+    // CELEBRATE GRAND FINALE
+    const celebrateBtn = document.getElementById('celebrateBtn');
+    let finaleTriggered = false;
+    celebrateBtn.addEventListener('click', () => {
+        if (finaleTriggered) return;
+        finaleTriggered = true;
+        // 1. fade out button
+        gsap.to(celebrateBtn, { duration: 0.3, opacity: 0, scale: 0.9, onComplete: () => { celebrateBtn.style.display = 'none'; } });
+        // 2. show final message with elegant animation
+        const finalMsgDiv = document.getElementById('finalMessageContainer');
+        const specialMsg = document.createElement('div');
+        specialMsg.className = 'final-wish';
+        specialMsg.innerText = "Happy Birthday, to someone who's quietly special! 🙂❤️";
+        specialMsg.style.opacity = '0';
+        specialMsg.style.transform = 'translateY(20px)';
+        finalMsgDiv.appendChild(specialMsg);
+        gsap.to(specialMsg, { duration: 0.8, opacity: 1, y: 0, ease: "back.out(0.7)", delay: 0.1 });
+        
+        // 3. confetti multi-layer explosion
+        // powerful bursts from corners
+        canvasConfetti({ particleCount: 180, spread: 100, origin: { x: 0, y: 1 }, startVelocity: 25, colors: ['#ff4d6d', '#ffb347', '#ff85a1'] });
+        canvasConfetti({ particleCount: 180, spread: 100, origin: { x: 1, y: 1 }, startVelocity: 25, colors: ['#ff6a88', '#ffd966', '#ff9eb5'] });
+        setTimeout(() => {
+            canvasConfetti({ particleCount: 300, spread: 130, origin: { y: 0.6 }, startVelocity: 18, colors: ['#ff4d6d', '#ffb7c5', '#ffd6e0'] });
+            // emoji confetti via canvas-confetti with custom shapes? we use scalar confetti + emoji fallback: but canvas-confetti supports only confetti. I'll add emoji shower via custom setInterval, but we can also use canvas-confetti with custom? 
+            // add emoji styled: create a second canvas? simpler: use canvas-confetti + another set of emoji particles via setTimeout interval:
+            let emojiInterval = setInterval(() => {
+                canvasConfetti({ particleCount: 40, spread: 70, origin: { y: 0.5 }, startVelocity: 12, colors: ['#ff99aa', '#ffc0cb'], scalar: 1.2 });
+            }, 400);
+            setTimeout(() => clearInterval(emojiInterval), 3000);
+        }, 150);
+        // additional falling confetti shower for 5 secs
+        let showerInterval = setInterval(() => {
+            canvasConfetti({ particleCount: 80, spread: 80, origin: { y: 0.2 }, startVelocity: 10, colors: ['#ff8da1', '#ffb347', '#ffd966', '#ff6e8b'] });
+        }, 500);
+        setTimeout(() => clearInterval(showerInterval), 5000);
+        
+        // 4. 3D hearts swirl outwards
+        isSwirlingOut = true;
+        swirlStartTime = performance.now();
+        // additional gift: final text appears and celebration sound-like feeling
+        // also add a last burst after 0.3 sec
+        setTimeout(() => {
+            canvasConfetti({ particleCount: 400, spread: 120, origin: { y: 0.5, x: 0.5 }, startVelocity: 20, decay: 0.9 });
+        }, 200);
+    });
+    
+    updateProgress(1);
+    // minor: preload final message empty
+    window.addEventListener('load', () => {
+        // ensure all three.js stars glowing
+        const style = document.createElement('style');
+        style.innerHTML = `.glass-card { transition: all 0.2s; }`;
+        document.head.appendChild(style);
+    });
+    
+    // subtle stagger on step content when visible using GSAP? already handled.
+    // also ensure all buttons and layout interactive.
+    // Also support responsive heart canvas resize.
+</script>
+</body>
+</html>
+```
